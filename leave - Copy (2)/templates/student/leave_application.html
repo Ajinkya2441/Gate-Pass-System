@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Apply for Leave{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Leave Application Form</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason for Leave</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="going_date" class="form-label">Going Date</label>
+                        <input type="date" class="form-control" id="going_date" name="going_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="return_date" class="form-label">Return Date</label>
+                        <input type="date" class="form-control" id="return_date" name="return_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="media" class="form-label">Supporting Document (Optional)</label>
+                        <input type="file" class="form-control" id="media" name="media">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

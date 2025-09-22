@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Edit Student Profile</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="form-group mb-3">
+                            <label for="name">Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ student.name }}" required>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="branch">Branch</label>
+                            <input type="text" class="form-control" id="branch" name="branch" value="{{ student.branch }}" required readonly>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="college_id">College ID</label>
+                            <input type="text" class="form-control" id="college_id" name="college_id" value="{{ student.college_id }}" required readonly>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="mobile_no">Mobile Number</label>
+                            <input type="tel" class="form-control" id="mobile_no" name="mobile_no" value="{{ student.mobile_no }}" required>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="photo">Profile Photo</label>
+                            <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                            {% if student.photo_path %}
+                            <small class="form-text text-muted">Current photo: {{ student.photo_path }}</small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                            <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

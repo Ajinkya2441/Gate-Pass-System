@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Leave History{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">IN Notifications History</h4>
+        </div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for notification in in_notifications %}
+                <li class="list-group-item">
+                    {{ notification.message }} <span class="text-muted float-end">{{ notification.created_at }}</span>
+                </li>
+                {% endfor %}
+                {% if not in_notifications %}
+                <li class="list-group-item text-center">No IN notifications found</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-white">
+            <h4 class="mb-0">OUT Notifications History</h4>
+        </div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for notification in out_notifications %}
+                <li class="list-group-item">
+                    {{ notification.message }} <span class="text-muted float-end">{{ notification.created_at }}</span>
+                </li>
+                {% endfor %}
+                {% if not out_notifications %}
+                <li class="list-group-item text-center">No OUT notifications found</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

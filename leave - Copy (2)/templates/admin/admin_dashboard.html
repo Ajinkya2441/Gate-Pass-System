@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Admin Profile Information Card - Full Width -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Admin Profile Information</h4>
+                    <!-- Live Clock Display -->
+                    <span id="live-clock" class="text-white fw-bold fs-5"></span>
+                </div>
+                <div class="card-body text-center" style="background-image: url('{{ url_for('static', filename='uploads/GGtnDtfbAAA-u1I.jpg') }}'); background-size: cover; background-position: center; padding: 2rem;">
+                    <!-- Profile Photo with white background for visibility -->
+                    <div style="background-color: rgba(255, 255, 255, 0.75); padding: 20px; border-radius: 10px; display: inline-block; margin-bottom: 20px;">
+                        {% if admin.photo_path %}
+                            <img src="{{ url_for('static', filename='uploads/' + admin.photo_path) }}" 
+                                 class="rounded-circle mb-3" 
+                                 alt="Admin Photo"
+                                 style="width: 150px; height: 150px; object-fit: cover;">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/default-profile.jpg') }}" 
+                                 class="rounded-circle mb-3" 
+                                 alt="Default Photo"
+                                 style="width: 150px; height: 150px; object-fit: cover;">
+                        {% endif %}
+
+                        <!-- Profile Information with white background -->
+                        <div style="color: #000;">
+                            <p><strong>Name:</strong> {{ admin.name }}</p>
+                            <p><strong>Email:</strong> {{ admin.email }}</p>
+                            <p><strong>Admin ID:</strong> {{ admin.admin_id }}</p>
+                            <p><strong>Mobile:</strong> {{ admin.mobile_no }}</p>
+                            
+                            <!-- Edit Profile Button -->
+                            <a href="{{ url_for('admin_edit_profile') }}" class="btn btn-primary">Edit Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Leave Applications Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Pending Leave Applications</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>College ID</th>
+                                    <th>Branch</th>
+                                    <th>Reason</th>
+                                    <th>Going Date</th>
+                                    <th>Return Date</th>
+                                    <th>Actions</th>
+                                    <th>Note</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application, student in pending_applications %}
+                                <tr>
+                                    <td>{{ student.name }}</td>
+                                    <td>{{ student.college_id }}</td>
+                                    <td>{{ student.branch }}</td>
+                                    <td>{{ application.reason }}</td>
+                                    <td>{{ application.going_date }}</td>
+                                    <td>{{ application.return_date }}</td>
+                                    <td>
+                                        {% if application.status == 'pending' %}
+                                        <form method="POST" action="{{ url_for('update_application_status', id=application.id, status='approved') }}" style="margin-top:5px;">
+                                            <input type="text" name="note" placeholder="Admin Note (optional)" class="form-control mb-1">
+                                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('update_application_status', id=application.id, status='rejected') }}" style="margin-top:5px;">
+                                            <input type="text" name="note" placeholder="Admin Note (optional)" class="form-control mb-1">
+                                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ application.note }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center">No pending leave applications.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Check-in/Check-out Status Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Student Check-in/Check-out Status</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="checkStatusTable">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Roll Number</th>
+                                    <th>Going Date</th>
+                                    <th>Return Date</th>
+                                    <th>Reason</th>
+                                    <th>Check Out Status</th>
+                                    <th>Check In Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application, student in approved_applications %}
+                                <tr>
+                                    <td>{{ student.name }}</td>
+                                    <td>{{ student.college_id }}</td>
+                                    <td>{{ application.going_date }}</td>
+                                    <td>{{ application.return_date }}</td>
+                                    <td>{{ application.reason }}</td>
+                                    <td>
+                                        {% if application.checked_out %}
+                                        <span class="badge bg-success">Checked Out</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Not Checked Out</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if application.checked_in %}
+                                        <span class="badge bg-success">Checked In</span>
+                                        {% elif application.checked_out %}
+                                        <span class="badge bg-warning">Not Checked In</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Pending Check Out</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approved Leave Applications (Checked In/Out Status) -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Approved Leave Applications (Checked In/Out Status)</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>College ID</th>
+                                    <th>Branch</th>
+                                    <th>Reason</th>
+                                    <th>Going Date</th>
+                                    <th>Return Date</th>
+                                    <th>Status</th>
+                                    <th>Check Out Time</th>
+                                    <th>Check In Time</th>
+                                    <th>Admin Note</th>
+                                    <th>Late Days</th>
+                                    <th>Late Dates</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application, student in approved_applications %}
+                                <tr>
+                                    <td>{{ student.name }}</td>
+                                    <td>{{ student.college_id }}</td>
+                                    <td>{{ student.branch }}</td>
+                                    <td>{{ application.reason }}</td>
+                                    <td>{{ application.going_date }}</td>
+                                    <td>{{ application.return_date }}</td>
+                                    <td>{{ application.status }}</td>
+                                    <td>
+                                        {% if application.checked_out_time %}
+                                            {{ application.checked_out_time.strftime('%Y-%m-%d %I:%M %p') }}
+                                        {% else %}-{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if application.checked_in_time %}
+                                            {{ application.checked_in_time.strftime('%Y-%m-%d %I:%M %p') }}
+                                        {% else %}-{% endif %}
+                                    </td>
+                                    <td>{{ application.note }}</td>
+                                    <td>
+                                {% if application.checked_in_time and application.checked_in_time.date() > application.return_date %}
+                                    {{ application.get_late_days() }}
+                                {% else %}-{% endif %}
+                            </td>
+                            <td>
+                                {% if application.checked_in_time and application.checked_in_time.date() > application.return_date %}
+                                    {% for d in application.get_late_dates() %}{{ d }}{% if not loop.last %}, {% endif %}{% endfor %}
+                                {% else %}-{% endif %}
+                            </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add this to your JavaScript section -->
+{% block scripts %}
+{{ super() }}
+<script>
+    function updateClock() {
+        const now = new Date();
+        const options = { 
+            timeZone: 'Asia/Kolkata',
+            hour12: true,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        };
+        document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-US', options);
+    }
+    
+    // Update clock immediately and then every second
+    updateClock();
+    setInterval(updateClock, 1000);
+
+function updateCheckStatus(applicationId, action) {
+    fetch(`/admin/update_check_status/${applicationId}/${action}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Failed to update status');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred');
+    });
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <!-- Student Profile Information Card -->
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Profile Information</h4>
+                    <span id="live-clock" class="text-white fw-bold"></span>
+                </div>
+                <div class="card-body text-center p-4" style="background-image: url('{{ url_for('static', filename='uploads/thebaapcompany_education_bg-r1hascusl1db6yxo6jqakpnpphg5dir29rje2zxz5s.png') }}'); background-size: cover; background-position: center; position: relative; border-radius: 0 0 8px 8px;">
+                    <!-- Semi-transparent overlay with gradient -->
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)); border-radius: 0 0 8px 8px;"></div>
+                    <!-- Profile content with improved visibility -->
+                    <div style="position: relative; z-index: 1; color: white;">
+                        <!-- Profile Photo with enhanced styling -->
+                        {% if student.photo_path %}
+                            <img src="{{ url_for('static', filename='uploads/' + student.photo_path) }}" 
+                                 class="profile-photo rounded-circle mb-4 border border-white" 
+                                 style="width: 150px; height: 150px; object-fit: cover; box-shadow: 0 4px 12px rgba(255,255,255,0.2);"
+                                 alt="Student Photo">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/default-profile.jpg') }}" 
+                                 class="profile-photo rounded-circle mb-4 border border-white"
+                                 style="width: 150px; height: 150px; object-fit: cover; box-shadow: 0 4px 12px rgba(255,255,255,0.2);"
+                                 alt="Default Photo">
+                        {% endif %}
+                        
+                        <!-- Profile Information with enhanced styling -->
+                        <div class="mt-4">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-8">
+                                    <div class="info-box p-3 mb-3" style="background: rgba(255,255,255,0.1); border-radius: 8px;">
+                                        <p class="mb-2"><strong>Name:</strong> {{ student.name }}</p>
+                                        <p class="mb-2"><strong>College ID:</strong> {{ student.college_id }}</p>
+                                        <p class="mb-2"><strong>Branch:</strong> {{ student.branch }}</p>
+                                        <p class="mb-2"><strong>Email:</strong> {{ student.email }}</p>
+                                        <p class="mb-2"><strong>Mobile:</strong> {{ student.mobile_no }}</p>
+                                        <p class="mb-3"><strong>Hostel Student:</strong> {% if student.is_hostel %}Yes{% else %}No{% endif %}</p>
+                                        <a href="{{ url_for('student_edit_profile') }}" class="btn btn-light btn-lg px-4">Edit Profile</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- Leave Applications Card -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">Leave Applications</h4>
+                            <a href="{{ url_for('apply_leave') }}" class="btn btn-light">Apply New Leave</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Date Applied</th>
+                                            <th>Reason</th>
+                                            <th>Going Date</th>
+                                            <th>Return Date</th>
+                                            <th>Status</th>
+                                            <th>Admin Note</th> {# Added Admin Note Header #}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for application in leave_applications %}
+                                        <tr>
+                                            <td>{{ application.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>{{ application.reason }}</td>
+                                            <td>{{ application.going_date }}</td>
+                                            <td>{{ application.return_date }}</td>
+                                            <td>
+                                                {% if application.status == 'pending' %}
+                                                    <span class="badge bg-warning">Pending</span>
+                                                {% elif application.status == 'approved' %}
+                                                    <span class="badge bg-success">Approved</span>
+                                                {% elif application.status == 'rejected' %}
+                                                    <span class="badge bg-danger">Rejected</span>
+                                                {% endif %}
+                                            </td>
+                                             <td>{{ application.note if application.note else '-' }}</td> {# Display Admin Note #}
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center">No leave applications found.</td> {# Updated colspan to 6 #}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        <!-- Leave Status Card -->
+        {# The Current Leave Status section has been removed as requested #}
+
+        <!-- Check-in/Check-out Status Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-lg border-0 rounded-lg">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">My Check-in/Check-out Status</h4>
+                        <a href="{{ url_for('student_leave_history') }}" class="btn btn-outline-light btn-sm">History</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Going Date</th>
+                                        <th>Return Date</th>
+                                        <th>Reason</th>
+                                        <th>Check Out Status</th>
+                                        <th>Check In Status</th>
+                                        <th>Check Out Time</th>
+                                        <th>Check In Time</th>
+                                        <th>Late Days</th>
+                                        <th>Late Dates</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for application in approved_applications %}
+                                    {% set is_today = application.going_date <= india_time.date() <= application.return_date %}
+                                    {% if is_today %}
+                                    <tr>
+                                        <td>{{ application.going_date }}</td>
+                                        <td>{{ application.return_date }}</td>
+                                        <td>{{ application.reason }}</td>
+                                        <td>
+                                            {% if application.checked_out %}
+                                            <span class="badge bg-success">Checked Out</span>
+                                            {% else %}
+                                            <span class="badge bg-warning">Not Checked Out</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if application.checked_in %}
+                                            <span class="badge bg-success">Checked In</span>
+                                            {% elif application.checked_out %}
+                                            <span class="badge bg-warning">Not Checked In</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">Pending Check Out</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if application.checked_out_time %}
+                                                {{ application.checked_out_time.strftime('%Y-%m-%d %I:%M %p') }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if application.checked_in_time %}
+                                                {{ application.checked_in_time.strftime('%Y-%m-%d %I:%M %p') }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if application.checked_in_time and application.checked_in_time.date() > application.return_date %}
+                                                {{ application.get_late_days() }}
+                                            {% else %}-{% endif %}
+                                        </td>
+                                        <td>
+                                            {% if application.checked_in_time and application.checked_in_time.date() > application.return_date %}
+                                                {% for d in application.get_late_dates() %}{{ d }}{% if not loop.last %}, {% endif %}{% endfor %}
+                                            {% else %}-{% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    function updateClock() {
+        const now = new Date();
+        // Format time as hh:mm:ss AM/PM (12-hour format)
+        const options = { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit', 
+            hour12: true 
+        };
+        const timeString = now.toLocaleTimeString('en-IN', options);
+        const clockElement = document.getElementById('live-clock');
+        if (clockElement) {
+            clockElement.textContent = timeString + " IST";
+        }
+    }
+    // Update clock every second
+    setInterval(updateClock, 1000);
+    // Initial call
+    updateClock();
+</script>
+{% endblock %}

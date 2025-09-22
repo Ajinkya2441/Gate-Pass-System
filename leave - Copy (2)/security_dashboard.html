@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Security Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Security Profile Information Card -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Security Profile Information</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Name:</strong> {{ security.name }}</p>
+            <p><strong>Email:</strong> {{ security.email }}</p>
+            <p><strong>Security ID:</strong> {{ security.security_id }}</p>
+            <p><strong>Mobile:</strong> {{ security.mobile_no }}</p>
+        </div>
+    </div>
+<h3>Approved Leave Applications</h3>
+<table>
+    <tr>
+        <th>Name</th>
+        <th>College ID</th>
+        <th>Branch</th>
+        <th>Reason</th>
+        <th>Going Date</th>
+        <th>Return Date</th>
+        <th>Check Out</th>
+        <th>Check In</th>
+    </tr>
+    {% for application, student in approved_applications %}
+        <tr>
+            <td>{{ student.name }}</td>
+            <td>{{ student.college_id }}</td>
+            <td>{{ student.branch }}</td>
+            <td>{{ application.reason }}</td>
+            <td>{{ application.going_date }}</td>
+            <td>{{ application.return_date }}</td>
+            <td>
+                {% if not application.checked_out %}
+                <form method="POST" action="{{ url_for('check_out', id=application.id) }}">
+                    <button type="submit" class="btn btn-warning btn-sm">Check Out</button>
+                </form>
+                {% else %}
+                <button class="btn btn-warning btn-sm" disabled>Checked Out</button>
+                {% endif %}
+            </td>
+            <td>
+                {% if application.checked_out and not application.checked_in %}
+                <form method="POST" action="{{ url_for('check_in', id=application.id) }}">
+                    <button type="submit" class="btn btn-success btn-sm">Check In</button>
+                </form>
+                {% elif application.checked_in %}
+                <button class="btn btn-success btn-sm" disabled>Checked In</button>
+                {% else %}
+                <button class="btn btn-success btn-sm" disabled>Check In</button>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+
+<button onclick="document.getElementById('history').style.display='block'">Approved Leave Applications history</button>
+
+<div id="history" style="display:none;">
+    <h4>History</h4>
+    <table>
+        {% for application, student in approved_applications %}
+            {% if application.checked_out %}
+            <tr>
+                <td>{{ student.name }}</td>
+                <td>{{ student.college_id }}</td>
+                <td>{{ student.branch }}</td>
+                <td>{{ application.reason }}</td>
+                <td>{{ application.going_date }}</td>
+                <td>{{ application.return_date }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm" disabled>Checked Out</button>
+                </td>
+                <td>
+                    {% if application.checked_in %}
+                    <button class="btn btn-success btn-sm" disabled>Checked In</button>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('check_in', id=application.id) }}">
+                        <button type="submit" class="btn btn-success btn-sm">Check In</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endif %}
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

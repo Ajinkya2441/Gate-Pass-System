@@ -1,0 +1,38 @@
+```html
+<h3>Approved Leave Applications (Checked In/Out Status)</h3>
+<table>
+    <tr>
+        <th>Student Name</th>
+        <th>College ID</th>
+        <th>Branch</th>
+        <th>Reason</th>
+        <th>Going Date</th>
+        <th>Return Date</th>
+        <th>Status</th>
+        <th>Check Out Time</th>
+        <th>Check In Time</th>
+        <th>Admin Note</th>
+    </tr>
+    {% for application, student in approved_applications %}
+    <tr>
+        <td>{{ student.name }}</td>
+        <td>{{ student.college_id }}</td>
+        <td>{{ student.branch }}</td>
+        <td>{{ application.reason }}</td>
+        <td>{{ application.going_date }}</td>
+        <td>{{ application.return_date }}</td>
+        <td>{{ application.status }}</td>
+        <td>
+            {% if application.checked_out_time %}
+                {{ application.checked_out_time.strftime('%Y-%m-%d %I:%M %p') }}
+            {% else %}-{% endif %}
+        </td>
+        <td>
+            {% if application.checked_in_time %}
+                {{ application.checked_in_time.strftime('%Y-%m-%d %I:%M %p') }}
+            {% else %}-{% endif %}
+        </td>
+        <td>{{ application.note }}</td>
+    </tr>
+    {% endfor %}
+</table>
